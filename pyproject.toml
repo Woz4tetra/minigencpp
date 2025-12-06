@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minigencpp"
+version = "0.1.0"
+description = "Mini ROS C++ Message Generator - Generates miniroscpp-compatible C++ headers from ROS message files"
+readme = "README.md"
+requires-python = ">=3.7"
+license = {text = "MIT"}
+authors = [
+    {name = "Ben"}
+]
+keywords = ["ros", "robotics", "c++", "code-generation", "message-generator"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Code Generators",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.7",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+[project.scripts]
+minigencpp = "minigencpp.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/Woz4tetra/minigencpp"
+"Bug Tracker" = "https://github.com/Woz4tetra/minigencpp/issues"
+
+[tool.setuptools]
+packages = ["minigencpp"]
