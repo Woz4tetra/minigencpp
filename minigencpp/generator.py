@@ -428,6 +428,9 @@ def generate_header(spec, root_dir=None):
         if "/" in field.field_type:
             pkg, msg = field.field_type.split("/")
             dependencies.add((pkg, msg))
+        elif field.field_type not in BUILTIN_TYPES and not field.is_constant:
+            # Same-package message type
+            dependencies.add((package, field.field_type))
 
     header_content = f"""#ifndef {header_guard}
 #define {header_guard}
@@ -775,8 +778,8 @@ struct DataType< ::{package}::{name} > {{
 }};
 
 
-// service_traits::MD5Sum< ::{package}::{name}Request> should match 
-// service_traits::MD5Sum< ::{package}::{name} > 
+// service_traits::MD5Sum< ::{package}::{name}Request> should match
+// service_traits::MD5Sum< ::{package}::{name} >
 template<>
 struct MD5Sum< ::{package}::{name}Request>
 {{
@@ -790,8 +793,8 @@ struct MD5Sum< ::{package}::{name}Request>
   }}
 }};
 
-// service_traits::DataType< ::{package}::{name}Request> should match 
-// service_traits::DataType< ::{package}::{name} > 
+// service_traits::DataType< ::{package}::{name}Request> should match
+// service_traits::DataType< ::{package}::{name} >
 template<>
 struct DataType< ::{package}::{name}Request>
 {{
@@ -805,8 +808,8 @@ struct DataType< ::{package}::{name}Request>
   }}
 }};
 
-// service_traits::MD5Sum< ::{package}::{name}Response> should match 
-// service_traits::MD5Sum< ::{package}::{name} > 
+// service_traits::MD5Sum< ::{package}::{name}Response> should match
+// service_traits::MD5Sum< ::{package}::{name} >
 template<>
 struct MD5Sum< ::{package}::{name}Response>
 {{
@@ -820,8 +823,8 @@ struct MD5Sum< ::{package}::{name}Response>
   }}
 }};
 
-// service_traits::DataType< ::{package}::{name}Response> should match 
-// service_traits::DataType< ::{package}::{name} > 
+// service_traits::DataType< ::{package}::{name}Response> should match
+// service_traits::DataType< ::{package}::{name} >
 template<>
 struct DataType< ::{package}::{name}Response>
 {{
