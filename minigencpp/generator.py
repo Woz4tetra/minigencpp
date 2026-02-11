@@ -94,7 +94,7 @@ def parse_type(type_str):
         return type_str, False, None
 
 
-def msg_type_to_cpp(field_type, is_array=False, array_size=None):
+def msg_type_to_cpp(field_type, is_array=False, array_size=None, current_package=None):
     """Convert ROS message type to C++ type"""
     base_type, _, _ = parse_type(field_type)
 
@@ -109,8 +109,11 @@ def msg_type_to_cpp(field_type, is_array=False, array_size=None):
         pkg, msg = base_type.split("/")
         cpp_type = f" ::{pkg}::{msg}_<ContainerAllocator> "
     else:
-        # Same package message type
-        cpp_type = f"{base_type}_<ContainerAllocator> "
+        # Same package message type - always fully qualify to work in any namespace context
+        if current_package:
+            cpp_type = f" ::{current_package}::{base_type}_<ContainerAllocator> "
+        else:
+            cpp_type = f"{base_type}_<ContainerAllocator> "
 
     if is_array:
         if array_size is None:
@@ -515,7 +518,7 @@ struct {name}_
 
     # Field type definitions and declarations
     for field in spec.fields:
-        cpp_type = msg_type_to_cpp(field.field_type, field.is_array, field.array_size)
+        cpp_type = msg_type_to_cpp(field.field_type, field.is_array, field.array_size, package)
         header_content += f"  typedef {cpp_type} _{field.name}_type;\n"
         header_content += f"  _{field.name}_type {field.name};\n\n"
 
@@ -662,7 +665,7 @@ struct Printer< ::{package}::{name}_<ContainerAllocator> >
 
     # Printer calls
     for field in spec.fields:
-        cpp_type = msg_type_to_cpp(field.field_type, field.is_array, field.array_size)
+        cpp_type = msg_type_to_cpp(field.field_type, field.is_array, field.array_size, package)
         header_content += f'    s << indent << "{field.name}: ";\n'
         header_content += f'    miniros::message_operations::Printer<{cpp_type}>::stream(s, indent + "  ", v.{field.name});\n'
 
